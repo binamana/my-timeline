@@ -52,7 +52,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .sw button{width:44px;padding:0;border-radius:50%!important;border:4px solid var(--bg);box-shadow:0 0 0 2px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 input[type=text],input[type=date]{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.two label,.hint{font-size:14px;color:var(--sub)}.hint{margin-top:8px}
-.trip{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}.trip input[type=checkbox],.sq input{width:24px;height:24px;accent-color:var(--red);margin:auto}.trip span{font-size:14px;color:var(--sub);white-space:nowrap}
+.trip{display:grid;grid-template-columns:minmax(0,1fr) 152px;gap:4px 8px;align-items:center;margin-bottom:16px}.trip span{grid-column:1/-1}.trip select{width:100%;min-height:48px;padding:0 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}.trip[data-m=cut] input{opacity:.45;text-decoration:line-through}.sq input{width:24px;height:24px;accent-color:var(--red);margin:auto}.trip span{font-size:14px;color:var(--sub);white-space:nowrap}
 .sq{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;min-height:48px}
 #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:14px;margin-top:16px}#tabs button{min-height:46px;border-radius:11px;font-weight:700}#tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 #cc{width:44px;height:44px;padding:0;border:0;background:none;border-radius:50%}#edit h3.m{margin-top:20px}#edit h2{font-size:22px}#cc::-webkit-color-swatch-wrapper{padding:4px}#cc::-webkit-color-swatch{border:0;border-radius:50%}#fonts button{font-size:19px;font-weight:400}#again{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
@@ -104,6 +104,7 @@ footer{background:#15171c;color:#d5d8de;padding:28px 0 40px;font-size:14px}foote
 <details><summary>내 위치 기록이 어디로 전송되나요?</summary><p>아니요. 파일을 읽고 영상을 만드는 일이 모두 이 폰의 브라우저 안에서 끝나요. 지도도 사이트에 들어 있어서 내가 간 곳을 지도 회사에 묻지 않아요. 글꼴만 구글 글꼴 서버에서 받아와요.</p></details>
 <details><summary>기록이 비어 있어요</summary><p>구글 지도 타임라인이 그때 켜져 있었어야 해요. 자동 삭제를 켜 뒀다면 오래된 달이 지워졌을 수 있어요. 지난 기록은 되살릴 수 없지만, 지금 켜 두면 올해 영상은 만들 수 있어요.</p></details>
 <details><summary>영상이 안 만들어져요</summary><p>크롬(안드로이드)이나 사파리(iOS 16.4 이상)로 열어 주세요. 인스타그램이나 카카오톡 안에서 열면 파일 선택이나 저장이 막힐 수 있어요.</p></details>
+<details><summary>알리고 싶지 않은 여행이 있어요</summary><p>내용 탭의 여행 이름에서 ‘지도에서 빼기’를 고르세요. 그 기간의 선과 거리, 여행 횟수가 영상에서 모두 빠져요. ‘이름 숨기기’는 카드만 사라지고 선은 남아요.</p></details>
 <details><summary>이동 거리가 실제와 달라요</summary><p>기록된 지점 사이를 직선으로 이어 더한 값이라 실제로 달린 거리와 차이가 나요.</p></details>
 </div></section>
 <footer><div class="in"><strong>만든 사람 ROBBIN</strong><p>지도: Natural Earth, 통계청 통계지리정보서비스(공공누리 제1유형). 구글과 관계없는 개인 제작 도구예요.</p></div></footer>
@@ -2113,12 +2114,15 @@ function analyse(pts,from,to){ // local dates, both included
   days.forEach((y,i)=>{const away=hv(...y.n,...y.h)>60;if(away){cur=cur||{s:i,pl:[]};cur.pl.push(y.n)}if(cur&&(!away||i===days.length-1)){cur.e=i;trips.push(cur);cur=null}});
   const hc={};
   for(const t of trips){const c={};t.pl.forEach((p,i)=>{const n=place(...p);if(n)(c[n]=c[n]||{n,i,c:0,la:p[0],lo:p[1]}).c++});
-    t.sp=Object.values(c);t.name=t.sp.slice().sort((x,y)=>y.c-x.c).slice(0,2).sort((x,y)=>x.i-y.i).map(x=>x.n).join(' · ')||'여행';t.on=true;
+    t.sp=Object.values(c);t.name=t.sp.slice().sort((x,y)=>y.c-x.c).slice(0,2).sort((x,y)=>x.i-y.i).map(x=>x.n).join(' · ')||'여행';t.m='show';
     const h=days[t.s].h,hk=hc[h]=hc[h]||country(...h);t.abroad=t.pl.some(p=>{const q=country(...p);return q&&hk&&q!==hk})}
   return{raw,days,trips};
 }
 function film(an,opt){
-  const{raw,days,trips}=an,homes=[];for(const y of days)if(!homes.some(h=>hv(...h,...y.h)<3))homes.push(y.h);
+  const{days,trips}=an,homes=[];
+  // a removed trip leaves no line, distance or count: cut its days, plus any far-away point just outside them
+  let raw=an.raw;for(const t of trips)if(t.m==='cut'){const h=days[t.s].h,a=+days[t.s].d,b=+addD(days[t.e].d,1),far=p=>hv(p[1],p[2],...h)>60;let i=raw.findIndex(p=>p[0]>=a),j=raw.findIndex(p=>p[0]>=b);if(i<0)continue;if(j<0)j=raw.length;while(i>0&&far(raw[i-1])&&a-raw[i-1][0]<DAY)i--;while(j<raw.length&&far(raw[j])&&raw[j][0]-b<DAY)j++;raw=raw.slice(0,i).concat(raw.slice(j))}
+  if(raw.length<2)return null;for(const y of days)if(!homes.some(h=>hv(...h,...y.h)<3))homes.push(y.h);
   const spot=p=>{if(opt.hide)for(const h of homes)if(hv(p[1],p[2],...h)<3)return[Math.round(h[0]*20)/20,Math.round(h[1]*20)/20];return[p[1],p[2]]};
   const X=[],Y=[],T=[],K=[];let pv=null,pl=null;
   for(const p of raw){
@@ -2130,7 +2134,7 @@ function film(an,opt){
     pv=p;pl=lo}
   const n=X.length,C=new Float64Array(n);for(let i=1;i<n;i++)C[i]=C[i-1]+K[i];
   // screen time per day
-  const trip=new Int16Array(days.length).fill(-1);trips.forEach((t,i)=>{if(t.on)for(let d=t.s;d<=t.e;d++)trip[d]=i});
+  const trip=new Int16Array(days.length).fill(-1);trips.forEach((t,i)=>{if(t.m!=='cut')for(let d=t.s;d<=t.e;d++)trip[d]=i});
   const IN=.8,OUT=4,bud=opt.len-IN-OUT,km=new Float64Array(days.length),rng=days.map(()=>null);let di=0;
   for(let i=0;i<n;i++){while(di+1<days.length&&T[i]>=+days[di+1].d)di++;km[di]+=K[i];(rng[di]=rng[di]||[i,i])[1]=i}
   const wt=days.map((_,i)=>trip[i]>=0?(km[i]>900?2.3:km[i]>420?1.6:km[i]>190?.85:.22):0),ws=wt.reduce((a,b)=>a+b,0);
@@ -2153,10 +2157,10 @@ function film(an,opt){
   // one growing path for everything already travelled
   let op=null,oi=0,ox=0,oy=0;
   const old=j=>{if(!op||j<oi){op=new Path2D();op.moveTo(X[0],Y[0]);oi=1;ox=X[0];oy=Y[0]}for(;oi<j;oi++)if(Math.abs(X[oi]-ox)+Math.abs(Y[oi]-oy)>.008){op.lineTo(ox=X[oi],oy=Y[oi])}return op};
-  const on=trips.filter(t=>t.on).map(t=>({n:t.name,a:days[t.s].d,b:days[t.e].d,s:db[t.s],e:t.e+1<db.length?db[t.e+1]:MAIN}));
+  const on=trips.filter(t=>t.m==='show').map(t=>({n:t.name,a:days[t.s].d,b:days[t.e].d,s:db[t.s],e:t.e+1<db.length?db[t.e+1]:MAIN}));
   const months=[];days.forEach((y,i)=>{const m=y.k.slice(0,7);const l=months[months.length-1];if(l&&l.m===m)l.e=i;else months.push({m,s:i,e:i})});
-  const sp=[];for(const t of trips)if(t.on)for(const q of t.sp)if(!sp.some(z=>z.n===q.n))sp.push({...q,y:-M(q.la)});
-  return{sp,N,MAIN,at,cam,old,bs,V,X,Y,db,days,on,months,total:C[n-1],nt:on.length,na:trips.filter(t=>t.on&&t.abroad).length,opt};
+  const sp=[];for(const t of trips)if(t.m==='show')for(const q of t.sp)if(!sp.some(z=>z.n===q.n))sp.push({...q,y:-M(q.la)});
+  return{sp,N,MAIN,at,cam,old,bs,V,X,Y,db,days,on,months,total:C[n-1],nt:trips.filter(t=>t.m!=='cut').length,na:trips.filter(t=>t.m!=='cut'&&t.abroad).length,opt};
 }
 
 /* ---------- drawing ---------- */
@@ -2231,14 +2235,14 @@ function loop(t){const dt=Math.min(.1,(t-lastT)/1000);lastT=t;if(F&&playing&&!bu
 const icon=()=>$('pi').setAttribute('d',playing?'M4 2h4v16H4zM12 2h4v16h-4z':'M5 2l13 8-13 8z');
 $('play').onclick=()=>{playing=!playing;icon()};$('seek').oninput=e=>{pos=e.target.value/1000*F.N/FPS;playing=false;icon();draw1()};
 const say=(m,p)=>{$('msg').hidden=!m;$('msgT').textContent=m||'';$('msgB').hidden=p==null;if(p!=null)$('msgB').firstChild.style.width=p*100+'%'};
-const rebuild=()=>{F=film(AN,opt);pos=Math.min(pos,F.N/FPS-.1);draw1();$('sum').textContent=`${Math.round(F.total).toLocaleString('ko-KR')}km, 여행 ${F.nt}번을 찾았어요`};
+const rebuild=()=>{const n=film(AN,opt);if(!n){say('여행을 모두 빼서 남은 기록이 없어요. 하나는 남겨 주세요.');return false}say('');F=n;pos=Math.min(pos,F.N/FPS-.1);draw1();$('sum').textContent=`${Math.round(F.total).toLocaleString('ko-KR')}km, 여행 ${F.nt}번을 찾았어요`};
 function chips(el,list,get,set){el.replaceChildren(...list.map(([v,n,bg])=>{const b=document.createElement('button');b.type='button';b.textContent=bg?'':n;if(bg){b.style.background=bg;b.setAttribute('aria-label',n)}b.onclick=()=>{set(v);mark()};b.v=v;return b}));const mark=()=>[...el.children].forEach(b=>b.setAttribute('aria-pressed',b.v===get()));mark();return mark}
 function tripList(){
-  $('trips').replaceChildren(...AN.trips.map((t,i)=>{const r=document.createElement('div');r.className='trip';const c=document.createElement('input'),n=document.createElement('input'),d=document.createElement('span'),a=AN.days[t.s].d,b=AN.days[t.e].d;
-    c.type='checkbox';c.checked=t.on;c.id='tc'+i;n.type='text';n.id='tn'+i;n.value=t.name;n.maxLength=20;d.textContent=`${a.getMonth()+1}/${a.getDate()}–${b.getMonth()+1}/${b.getDate()}`;
+  $('trips').replaceChildren(...AN.trips.map((t,i)=>{const r=document.createElement('div');r.className='trip';r.dataset.m=t.m;const c=document.createElement('select'),n=document.createElement('input'),d=document.createElement('span'),a=AN.days[t.s].d,b=AN.days[t.e].d;
+    for(const[v,x]of[['show','보이기'],['name','이름 숨기기'],['cut','지도에서 빼기']])c.add(new Option(x,v));c.value=t.m;c.id='tc'+i;n.type='text';n.id='tn'+i;n.value=t.name;n.maxLength=20;d.textContent=`${a.getMonth()+1}/${a.getDate()}–${b.getMonth()+1}/${b.getDate()}`;
     c.setAttribute('aria-label',t.name+' 표시');n.setAttribute('aria-label',d.textContent+' 여행 이름');
-    c.onchange=()=>{t.on=c.checked;rebuild()};n.onchange=()=>{t.name=n.value.trim()||t.name;n.value=t.name;rebuild();pos=F.on.find(q=>q.n===t.name)?.s+.6||pos;draw1()};r.append(c,n,d);return r}));
-  $('tripH').textContent=AN.trips.length?'위치 기록으로 추측한 이름이에요. 틀리면 고치고, 빼고 싶은 여행은 체크를 푸세요.':'집에서 60km 넘게 떨어져 자고 온 날이 없어서 여행 카드는 안 나와요.'}
+    c.onchange=()=>{const o=t.m;t.m=c.value;if(rebuild()===false){t.m=o;c.value=o}r.dataset.m=t.m;draw1()};n.onchange=()=>{t.name=n.value.trim()||t.name;n.value=t.name;rebuild();pos=F.on.find(q=>q.n===t.name)?.s+.6||pos;draw1()};r.append(d,n,c);return r}));
+  $('tripH').textContent=AN.trips.length?'위치 기록으로 추측한 이름이에요. 틀리면 고치세요. 숨기고 싶은 여행은 ‘지도에서 빼기’를 고르면 선, 거리, 여행 횟수에서 모두 사라져요.':'집에서 60km 넘게 떨어져 자고 온 날이 없어서 여행 카드는 안 나와요.'}
 let markY=()=>{};
 const auto=()=>{const n=$('nm').value.trim(),p=n?n+'의 ':'나의 ';opt.title=p+(from.getFullYear()===to.getFullYear()?from.getFullYear()+'년':'이동 기록');$('who').value=opt.title};
 try{$('nm').value=(localStorage.getItem('name')||'').slice(0,14)}catch(e){}
